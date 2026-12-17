@@ -113,7 +113,6 @@
   .check input { width: 18px; height: 18px; margin: 0; }
   .field { font: 500 15px var(--body); color: var(--ink); background: var(--field); border: 1.5px solid var(--muted); border-radius: 6px; padding: 5px 8px; min-width: 0; min-height: 34px; }
   .field::placeholder { color: var(--muted); }
-  .field[type="time"] { font-variant-numeric: tabular-nums; }
   .field:disabled { border-color: var(--rule); color: var(--muted); }
   .field::-webkit-search-cancel-button { display: none; }
   .editbar { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; }

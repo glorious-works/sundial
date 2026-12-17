@@ -12,12 +12,12 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 Sundial, a time zone board for Glorious Works: every row keeps its own date, and every strip is coloured by the real sun over that city. `docs/spec.md` is the source of truth, and its acceptance tests define done for the date logic.
 
-**Stack:** Next.js 16 (App Router) as a static export (`output: "export"`, `basePath: "/sundial"`), TypeScript, Tailwind 4. One static page, no API routes, no database, no env vars. Hosting: SiteGround, at https://glorious.works/sundial/ (Stephan, 21 Nov 2026), alongside the Hugo site from glorious-works/site.
+**Stack:** Next.js 16 (App Router) as a static export (`output: "export"`, `basePath: "/sundial"`), TypeScript, Tailwind 4. One static page, no API routes, no database, no env vars. Hosting: SiteGround, at https://glorious.works/sundial/, alongside the Hugo site from glorious-works/site.
 
 ## Key files
 - `docs/spec.md`: the spec. Its date rules and acceptance tables are mirrored in the unit and Playwright tests.
 - `PRODUCT.md`: product truth (users, positioning, constraints; WCAG 2.2 AA). `DESIGN.md`: the visual system, "The Instrument on the Bench"; its front matter is the token list the impeccable detector checks CSS against, so a new size, colour or radius goes in both. `.impeccable/design.json`: DESIGN.md's sidecar (tonal ramps, shadows, component snippets); regenerate it with DESIGN.md.
-- `docs/prototype.html`: Stephan's single-file prototype, where the sky palette and strip drawing are tuned first. **Git-ignored and never committed**: its city list is a personal roster.
+- `docs/prototype.html`: Local single-file prototype, where the sky palette and strip drawing are tuned first. **Git-ignored and never committed**: its city list is a personal roster.
 - `src/lib/time.ts`: instants, wall clocks per IANA zone (`Intl.DateTimeFormat` offsets), gap changes, day bounds (23- and 25-hour days), labels.
 - `src/lib/sun.ts`: low-precision solar elevation (checked against `astronomy-engine` in its test) and the sky colour stops.
 - `src/lib/hours.ts`, `src/lib/board.ts`: working and waking hours, the overlap finder, the copy line, the gap note.
@@ -35,7 +35,7 @@ Sundial, a time zone board for Glorious Works: every row keeps its own date, and
 - Date rules: all arithmetic on instants, wall time from the zone as the last step. No `new Date("YYYY-MM-DD")` and no hand-held offsets. A row's weekday and date come from its own zone, never from adding an offset to a shared date.
 - Nothing time-dependent renders at build: the board mounts only after hydration, and a Playwright test checks the exported HTML holds no dates. The route table must show `/` as `○`; a static export fails the build on anything dynamic. (`cacheComponents`, which would also catch a prerender reading the clock, cannot be used with a static export.)
 - Every URL lives under `/sundial/`. Use relative or `basePath`-aware links (`next/link`, metadata files), never a bare `/path`.
-- City ids are part of every saved link: never rename or remove one. Add cities on demand; the unit test checks each zone is valid and that the name this runtime reports for it maps back (Chrome says Asia/Calcutta for Asia/Kolkata: old names go in `RENAMED` in `src/lib/time.ts`). Zone abbreviations are displayed, never accepted as search input.
+- City ids are part of every saved link: never rename or remove one. Add cities on demand; the unit test checks each zone is valid and that the name this runtime reports for it maps back (Chrome says Asia/Calcutta for Asia/Kolkata: old names go in `RENAMED` in Signal UI's `src/zones.ts`). Zone abbreviations are displayed, never accepted as search input.
 - Sky colour stops change in the prototype first, in light and dark themes, then here.
 - Impeccable (`/impeccable`) is installed locally and uncommitted (`.claude/skills/impeccable`, hooks in `.claude/settings.local.json`), so cloud sessions and fresh clones lack it; reinstall with `npx impeccable install --providers=claude --scope=project`. Its critique and audit reports in `.impeccable/critique/` and `.impeccable/audit/` ignore themselves; the first critique scored 28/40 and the audit 14/20 (21 Nov 2026), and polish cleared every priority issue from both.
 - The footer reads "Made with AI: colophon" and links to https://glorious.works/colophon/.
@@ -56,7 +56,7 @@ npm run test:e2e   # Playwright against the export in out/, in London, Chicago a
 First run on a machine: `npx playwright install chromium`.
 
 ## Session sync (local and cloud)
-Work on this repo happens both on Stephan's laptop and in Claude Code cloud sessions, and each side only sees what is pushed to GitHub. Cloud sessions start from the default branch, so unmerged PR branches and unpushed local commits are invisible to them.
+Work on this repo happens both on the local machine and in Claude Code cloud sessions, and each side only sees what is pushed to GitHub. Cloud sessions start from the default branch, so unmerged PR branches and unpushed local commits are invisible to them.
 - **At the start of a session:** run `git fetch`, then check whether the current branch is behind or ahead of its remote, whether the working tree has uncommitted changes, and whether there are open PRs (`gh pr list`) from other sessions. Report anything out of line before changing code. (Local sessions get this from a SessionStart hook; cloud sessions must do it themselves.)
 - **Before ending a session:** commit and push the work, or open a PR, so the other side can see it. If anything is left uncommitted or unpushed, say so.
 
@@ -66,5 +66,5 @@ Work on this repo happens both on Stephan's laptop and in Claude Code cloud sess
 - The site repo's `deploy-exclude.txt` must list `/sundial/`, or the site's own `rsync --delete` removes Sundial on its next publish (every morning at 06:15 UTC).
 - SiteGround caches static files for a long time. Next.js fingerprints everything under `_next/static/`, and the workflow flushes the cache after any change, so `index.html` is fresh too. To check what visitors get, fetch the plain URL: a query string bypasses the cache.
 - `main` has a ruleset: the `check` job must pass on a commit before it can reach `main`, and force-pushes and deletion are blocked. Work on a branch, open a PR so CI runs, then `git merge --ff-only` it into `main` locally and push. Never enable auto-merge.
-- Sundial went live at https://glorious.works/sundial/ on 21 Nov 2026. The Vercel project `sundial` that served its first deploy was deleted the same day (Stephan); there is no other copy. The deploy key is `sundial-actions`, imported in SiteGround's SSH Keys Manager and held only as the `SG_DEPLOY_KEY` secret: revoke it there to cut off deploys.
+- Sundial went live at https://glorious.works/sundial/ on 21 Nov 2026. The Vercel project `sundial` that served its first deploy was deleted the same day. The deploy key is `sundial-actions`, imported in SiteGround's SSH Keys Manager and held only as the `SG_DEPLOY_KEY` secret: revoke it there to cut off deploys.
 - Sundial reads no env vars and has no server, so there is nothing else to configure.

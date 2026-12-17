@@ -248,6 +248,45 @@ test.describe("moving time", () => {
 });
 
 test.describe("editing and persistence", () => {
+  test("working hours stay aligned with the saved board, including rejected edits", async ({ page }) => {
+    await open(page, Date.UTC(2026, 10, 21, 13), LONDON_HOME);
+    const edit = page.getByRole("button", { name: "Edit board" });
+    await edit.click();
+    const group = page.getByRole("group", { name: "London working hours" });
+    const start = group.getByRole("button", { name: /London working hours start/ });
+    const end = group.getByRole("button", { name: /London working hours end/ });
+    const stored = () => page.evaluate(() => localStorage.getItem("sundial:v1"));
+    const original = await stored();
+    const typeTime = async (value: string) => {
+      await start.click();
+      const input = page.getByRole("dialog").getByRole("textbox");
+      await input.fill(value);
+      await input.press("Enter");
+      await expect(start).toBeFocused();
+    };
+
+    await typeTime("17:30");
+    await expect(page.getByTestId("announce")).toContainText("different start and end times");
+    await expect(start).toHaveAccessibleName("London working hours start: 09:00");
+    await expect(end).toHaveAccessibleName("London working hours end: 17:30");
+    expect(await stored()).toEqual(original);
+    expect(new URL(page.url()).hash).toBe(LONDON_HOME);
+    await page.reload();
+    await edit.click();
+    await expect(start).toHaveAttribute("data-time", "09:00");
+
+    await typeTime("08:17");
+    await expect(page).toHaveURL(/london-gb@0817-1730,/);
+    expect(JSON.parse((await stored())!).entries[0].hours).toEqual({ start: 497, end: 1050 });
+    await page.reload();
+    await edit.click();
+    await expect(start).toHaveAttribute("data-time", "08:17");
+    await page.getByRole("checkbox", { name: "No working hours for London" }).check();
+    await expect(start).toBeDisabled();
+    await expect(end).toBeDisabled();
+    await expect(page).toHaveURL(/london-gb@off,/);
+  });
+
   test("add, label, reorder and remove cities; the link and the browser both keep the board", async ({ page }) => {
     await open(page, Date.UTC(2026, 10, 21, 13, 18), LONDON_HOME);
     await page.getByRole("button", { name: "Edit board" }).click();

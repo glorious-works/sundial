@@ -8,7 +8,7 @@ web
 
 ## Users
 
-Stephan first: someone who keeps several cities on different continents in mind and checks, many times a week, what day and time it is in each, whether it is light there and whether anyone is at work. His board lives in one bookmarked link per device. The tool is public at glorious.works/sundial for anyone who juggles cities the same way; there are no accounts and no distinction between him and other visitors.
+Sundial is for people who regularly check the time, date, daylight and working hours in cities across continents. They can keep a board in one bookmarked link per device. Anyone can use glorious.works/sundial without an account.
 
 The checking mostly happens on a phone, at a glance; planning a call across zones happens at a desk.
 
@@ -62,4 +62,4 @@ A time zone board that makes the moving arithmetic of time zones unnecessary: on
 
 ## Accessibility & Inclusion
 
-WCAG 2.2 AA (Stephan, 21 Nov 2026): contrast, keyboard operation and screen-reader labels at AA. What the strips show by colour (sky state, working hours, day boundaries, shared hours) must also be available as text, and nothing may rely on hue alone.
+WCAG 2.2 AA: contrast, keyboard operation and screen-reader labels at AA. What the strips show by colour (sky state, working hours, day boundaries, shared hours) must also be available as text, and nothing may rely on hue alone.

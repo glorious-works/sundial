@@ -352,6 +352,7 @@ export function Board({ onHome }: { onHome: (info: HomeInfo) => void }) {
                   first={i <= 1 || r.home}
                   last={i === rows.length - 1 || r.home}
                   onLabel={(v) => update((s) => setLabel(s, r.key, v))}
+                  onInvalidHours={() => notify(`${r.name} needs different start and end times. Your hours haven't changed.`)}
                   onHours={(h) => update((s) => setHours(s, r.key, h))}
                   onMove={(dir) => update((s) => moveCity(s, r.key, dir, homeEntryId))}
                   onHome={() => update((s) => ({ ...s, home: r.key }))}
@@ -531,19 +532,24 @@ interface RowEditorProps {
   first: boolean;
   last: boolean;
   onLabel: (v: string) => void;
+  onInvalidHours: () => void;
   onHours: (h: { start: number; end: number } | null | undefined) => void;
   onMove: (dir: -1 | 1) => void;
   onHome: () => void;
   onRemove: () => void;
 }
 
-function RowEditor({ row: r, first, last, onLabel, onHours, onMove, onHome, onRemove }: RowEditorProps) {
+function RowEditor({ row: r, first, last, onLabel, onHours, onInvalidHours, onMove, onHome, onRemove }: RowEditorProps) {
   const hours = r.hours ?? DEFAULT_HOURS;
   const setTime = (which: "start" | "end", v: string) => {
     const m = parseHHMM(v);
     if (m === null) return;
     const next = { ...hours, [which]: m };
-    if (next.start !== next.end) onHours(next.start === DEFAULT_HOURS.start && next.end === DEFAULT_HOURS.end ? undefined : next);
+    if (next.start === next.end) {
+      onInvalidHours();
+      return;
+    }
+    onHours(next.start === DEFAULT_HOURS.start && next.end === DEFAULT_HOURS.end ? undefined : next);
   };
   return (
     <div className="edit" data-testid="row-editor">

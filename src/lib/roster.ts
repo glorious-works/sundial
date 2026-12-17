@@ -17,7 +17,7 @@ export interface Settings {
   labelsInLink: boolean;
 }
 
-/** First visit: the home zone and nothing else, so people add their own cities (Stephan, 21 Nov 2026). */
+/** First visit: the home zone and nothing else, so people add their own cities. */
 export const DEFAULT_ROSTER: string[] = [];
 
 export const MAX_LABEL = 40;
