@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { SignalTimePicker } from "@glorious-works/signal-ui/react";
 import { bestText, copyLine, findOverlap, gapNote, intervalText, type Overlap } from "@/lib/board";
 import { hhmmColon, isWorking, parseHHMM, workStatus, DEFAULT_HOURS } from "@/lib/hours";
 import { addCity, encodeHash, loadSettings, moveCity, removeCity, resolveRows, setHours, setLabel, writeStored, type Row, type Settings } from "@/lib/roster";
@@ -550,12 +551,26 @@ function RowEditor({ row: r, first, last, onLabel, onHours, onMove, onHome, onRe
         Label
         <input className="field w-40" type="text" maxLength={40} placeholder="such as Office" value={r.label} aria-label={`Label for ${r.name}`} onChange={(e) => onLabel(e.target.value)} />
       </label>
-      {/* Two inputs, so a group rather than a label: a label names one control. */}
+      {/* Two shared Signal mechanical time pickers inside one group. */}
       <div className="hours" role="group" aria-label={`${r.name} working hours`}>
         Working hours
-        <input className="field" type="time" step={900} value={hhmmColon(hours.start)} disabled={!r.hours} aria-label={`${r.name} working hours start`} onChange={(e) => setTime("start", e.target.value)} />
+        <SignalTimePicker
+          id={`hours-start-${r.key}`}
+          ariaLabel={`${r.name} working hours start`}
+          value={hhmmColon(hours.start)}
+          compact
+          disabled={!r.hours}
+          onChange={(v) => setTime("start", v)}
+        />
         to
-        <input className="field" type="time" step={900} value={hhmmColon(hours.end)} disabled={!r.hours} aria-label={`${r.name} working hours end`} onChange={(e) => setTime("end", e.target.value)} />
+        <SignalTimePicker
+          id={`hours-end-${r.key}`}
+          ariaLabel={`${r.name} working hours end`}
+          value={hhmmColon(hours.end)}
+          compact
+          disabled={!r.hours}
+          onChange={(v) => setTime("end", v)}
+        />
       </div>
       <label className="check">
         <input type="checkbox" checked={!r.hours} onChange={(e) => onHours(e.target.checked ? null : undefined)} />

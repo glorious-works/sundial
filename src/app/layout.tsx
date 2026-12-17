@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Barlow, Barlow_Condensed, League_Gothic } from "next/font/google";
+import "@glorious-works/signal-ui/styles.css";
 import "./globals.css";
 
 // Self-hosted at build time by next/font, so the page makes no font requests to Google.

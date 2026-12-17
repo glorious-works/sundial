@@ -21,6 +21,8 @@
   --display: var(--font-league-gothic), "Arial Narrow", Impact, sans-serif;
   --cond: var(--font-barlow-condensed), "Arial Narrow", sans-serif;
   --body: var(--font-barlow), system-ui, -apple-system, sans-serif;
+  --gw-condensed: var(--cond);
+  --gw-body: var(--body);
   accent-color: var(--ink);
   caret-color: var(--accent);
 }

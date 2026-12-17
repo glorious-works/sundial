@@ -23,7 +23,7 @@ Sundial, a time zone board for Glorious Works: every row keeps its own date, and
 - `src/lib/hours.ts`, `src/lib/board.ts`: working and waking hours, the overlap finder, the copy line, the gap note.
 - `src/lib/strip.ts`: everything a strip draws. `cursorDay` is what the first-render regression tests check.
 - `src/lib/roster.ts`: the board's settings, `DEFAULT_ROSTER`, the link format (`#cities=london-gb,sydney-au@0800-1630~Label&home=london-gb`) and localStorage (`sundial:v1`).
-- `src/lib/cities.ts`, `src/data/cities.json`: the curated city list and search.
+- `src/lib/cities.ts`, `@glorious-works/signal-ui`: shared canonical city list, zone engine (`canonicalZone`, `offsetMin`, `localToInstant`), city search, and mechanical `SignalTimePicker` for row working hours (pinned from `glorious-works/signal-ui`).
 - `src/app/icon.svg`, `src/app/favicon.ico`, `src/app/apple-icon.png`: **copies** of the favicons in `glorious-works/brand` (`logo/favicon/`). `src/app/opengraph-image.png` (with its alt text beside it): a **copy** of the share image there (`logo/sundial/sundial-share.png`). Never edit them here: change the master there, rebuild, then recopy (the brand README lists Sundial among the copies).
 - `src/app/layout.tsx`: fonts, metadata and GoatCounter's page-view pixel (production builds only; it names the path `/sundial/`, never the hash, and Playwright blocks it so tests count nothing).
 - `src/components/Sundial.tsx`: the page shell; the board mounts only after hydration. `Board.tsx` (rows, cursor, editing), `drawStrip.ts` (canvas), `CitySearch.tsx`.

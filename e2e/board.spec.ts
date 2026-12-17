@@ -273,12 +273,15 @@ test.describe("editing and persistence", () => {
     // Focus moves on to the next row rather than falling to the page.
     await expect(page.getByRole("button", { name: "Remove Sydney" })).toBeFocused();
 
-    // Each row's controls name their city.
-    await expect(page.getByRole("group", { name: "Chicago working hours" }).locator("input")).toHaveCount(2);
+    // Each row's controls name their city (shared @glorious-works/signal-ui mechanical time pickers).
+    await expect(page.getByRole("group", { name: "Chicago working hours" }).locator("button.gw-picker-trigger")).toHaveCount(2);
     await expect(page.getByRole("button", { name: "Make home: Sydney" })).toBeVisible();
     await expect(page.getByRole("checkbox", { name: "No working hours for Sydney" })).not.toBeChecked();
 
-    await page.getByLabel("Chicago working hours start").fill("08:00");
+    await page.getByRole("button", { name: /Chicago working hours start/ }).click();
+    const startInput = page.locator("#hours-start-chicago-us-direct");
+    await startInput.fill("08:00");
+    await startInput.press("Enter");
     await expect(page).toHaveURL(/chicago-us@0800-1730/);
 
     await page.getByLabel("Put personal labels in the link").check();

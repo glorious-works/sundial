@@ -1,14 +1,13 @@
 import { describe, expect, it } from "vitest";
-import data from "@/data/cities.json";
 import { CITIES, cityForZone, isAbbreviation, searchCities } from "./cities";
 import { canonicalZone } from "./time";
 
 describe("city list", () => {
   it("has unique, link-safe ids and zones this runtime knows", () => {
-    const ids = data.map((c) => c.id);
+    const ids = CITIES.map((c) => c.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const id of ids) expect(id).toMatch(/^[a-z0-9-]+$/);
-    expect(CITIES.length).toBe(data.length);
+    expect(CITIES.length).toBeGreaterThan(100);
   });
 
   it("knows every city's zone by whatever name this runtime reports for it", () => {

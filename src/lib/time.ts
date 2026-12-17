@@ -2,9 +2,17 @@
 // row's IANA zone at that instant, as the last step. No Date parsing of "YYYY-MM-DD"
 // strings and no hand-held offsets.
 
-export const MIN = 60e3;
-export const HOUR = 3600e3;
-export const DAY = 86400e3;
+import {
+  DAY,
+  HOUR,
+  MIN,
+  canonicalZone,
+  isValidZone,
+  localToInstant,
+  offsetMin,
+} from "@glorious-works/signal-ui/zones";
+
+export { DAY, HOUR, MIN, canonicalZone, isValidZone, localToInstant, offsetMin };
 /** Quarter hour: the step for cursor snapping, strip marks and change times. */
 export const Q = 15 * MIN;
 
@@ -23,59 +31,6 @@ export interface Wall {
   weekday: number;
 }
 
-const fmtCache = new Map<string, Intl.DateTimeFormat>();
-function zoneFmt(zone: string): Intl.DateTimeFormat {
-  let f = fmtCache.get(zone);
-  if (!f) {
-    f = new Intl.DateTimeFormat("en-US", {
-      timeZone: zone,
-      hourCycle: "h23",
-      year: "numeric",
-      month: "numeric",
-      day: "numeric",
-      hour: "numeric",
-      minute: "numeric",
-      second: "numeric",
-    });
-    fmtCache.set(zone, f);
-  }
-  return f;
-}
-
-/** True when the runtime knows this IANA zone name. */
-export function isValidZone(zone: string): boolean {
-  try {
-    zoneFmt(zone);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-// Chrome and Node (V8) report some zones by their old names, so a browser in India says
-// Asia/Calcutta. These are the ones the city list uses under their current names; the unit test
-// checks every city's zone against what this runtime reports.
-const RENAMED: Record<string, string> = {
-  "America/Buenos_Aires": "America/Argentina/Buenos_Aires",
-  "America/Godthab": "America/Nuuk",
-  "Asia/Calcutta": "Asia/Kolkata",
-  "Asia/Katmandu": "Asia/Kathmandu",
-  "Asia/Rangoon": "Asia/Yangon",
-  "Asia/Saigon": "Asia/Ho_Chi_Minh",
-  "Europe/Kiev": "Europe/Kyiv",
-};
-
-/** A zone under the name the city list uses: Asia/Calcutta gives Asia/Kolkata. */
-export const canonicalZone = (zone: string) => RENAMED[zone] ?? zone;
-
-/** The zone's offset from UTC in minutes at instant ms. */
-export function offsetMin(zone: string, ms: number): number {
-  const p: Record<string, string> = {};
-  for (const { type, value } of zoneFmt(zone).formatToParts(new Date(ms))) p[type] = value;
-  const asUTC = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute, +p.second);
-  return Math.round((asUTC - Math.floor(ms / 1000) * 1000) / MIN);
-}
-
 /** Reads a wall clock from an instant and a known offset. */
 export function wallAt(ms: number, offset: number): Wall {
   const d = new Date(ms + offset * MIN);
@@ -91,13 +46,6 @@ export function wallAt(ms: number, offset: number): Wall {
 
 export function wallOf(zone: string, ms: number): Wall {
   return wallAt(ms, offsetMin(zone, ms));
-}
-
-/** The instant a wall-clock reading names in zone. In a skipped hour it lands after the gap. */
-export function localToInstant(zone: string, year: number, month: number, day: number, hour = 0, minute = 0): number {
-  const guess = Date.UTC(year, month - 1, day, hour, minute);
-  const t = guess - offsetMin(zone, guess) * MIN;
-  return guess - offsetMin(zone, t) * MIN;
 }
 
 /** Days between two wall dates, b minus a, by calendar date only. */
