@@ -541,16 +541,22 @@ interface RowEditorProps {
 
 function RowEditor({ row: r, first, last, onLabel, onHours, onInvalidHours, onMove, onHome, onRemove }: RowEditorProps) {
   const hours = r.hours ?? DEFAULT_HOURS;
+  // The picker whose last edit was refused. It stays marked, and described by the message, until a valid edit.
+  const [refused, setRefused] = useState<"start" | "end" | null>(null);
+  const errorId = `hours-error-${r.key}`;
   const setTime = (which: "start" | "end", v: string) => {
     const m = parseHHMM(v);
     if (m === null) return;
     const next = { ...hours, [which]: m };
     if (next.start === next.end) {
+      setRefused(which);
       onInvalidHours();
       return;
     }
+    setRefused(null);
     onHours(next.start === DEFAULT_HOURS.start && next.end === DEFAULT_HOURS.end ? undefined : next);
   };
+  const validation = (which: "start" | "end") => ({ invalid: refused === which, ariaDescribedBy: refused === which ? errorId : undefined });
   return (
     <div className="edit" data-testid="row-editor">
       <label>
@@ -566,6 +572,7 @@ function RowEditor({ row: r, first, last, onLabel, onHours, onInvalidHours, onMo
           value={hhmmColon(hours.start)}
           compact
           disabled={!r.hours}
+          {...validation("start")}
           onChange={(v) => setTime("start", v)}
         />
         to
@@ -575,11 +582,24 @@ function RowEditor({ row: r, first, last, onLabel, onHours, onInvalidHours, onMo
           value={hhmmColon(hours.end)}
           compact
           disabled={!r.hours}
+          {...validation("end")}
           onChange={(v) => setTime("end", v)}
         />
       </div>
+      {refused && (
+        <span className="hours-error" id={errorId}>
+          Start and end can&rsquo;t be the same.
+        </span>
+      )}
       <label className="check">
-        <input type="checkbox" checked={!r.hours} onChange={(e) => onHours(e.target.checked ? null : undefined)} />
+        <input
+          type="checkbox"
+          checked={!r.hours}
+          onChange={(e) => {
+            setRefused(null);
+            onHours(e.target.checked ? null : undefined);
+          }}
+        />
         No working hours<span className="sr-only"> for {r.name}</span>
       </label>
       <span className="spacer" />

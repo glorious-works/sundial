@@ -269,22 +269,102 @@ test.describe("editing and persistence", () => {
     await expect(page.getByTestId("announce")).toContainText("different start and end times");
     await expect(start).toHaveAccessibleName("London working hours start: 09:00");
     await expect(end).toHaveAccessibleName("London working hours end: 17:30");
+    // The refused picker is marked and says why; the other is left alone.
+    await expect(start).toHaveAttribute("aria-invalid", "true");
+    await expect(start).toHaveAccessibleDescription("Start and end can’t be the same.");
+    await expect(end).not.toHaveAttribute("aria-invalid");
+    await expect(end).not.toHaveAttribute("aria-describedby");
     expect(await stored()).toEqual(original);
     expect(new URL(page.url()).hash).toBe(LONDON_HOME);
     await page.reload();
     await edit.click();
     await expect(start).toHaveAttribute("data-time", "09:00");
 
+    await typeTime("17:30");
+    await expect(start).toHaveAttribute("aria-invalid", "true");
     await typeTime("08:17");
     await expect(page).toHaveURL(/london-gb@0817-1730,/);
+    await expect(start).not.toHaveAttribute("aria-invalid");
+    await expect(start).not.toHaveAttribute("aria-describedby");
+    await expect(page.locator("#hours-error-london-gb")).toHaveCount(0);
     expect(JSON.parse((await stored())!).entries[0].hours).toEqual({ start: 497, end: 1050 });
     await page.reload();
     await edit.click();
     await expect(start).toHaveAttribute("data-time", "08:17");
+    await typeTime("17:30");
+    await expect(start).toHaveAttribute("aria-invalid", "true");
     await page.getByRole("checkbox", { name: "No working hours for London" }).check();
     await expect(start).toBeDisabled();
     await expect(end).toBeDisabled();
+    await expect(start).not.toHaveAttribute("aria-invalid");
     await expect(page).toHaveURL(/london-gb@off,/);
+  });
+
+  test("the hours pickers follow the board's theme, and an explicit theme wins over the device", async ({ page }) => {
+    const luminance = (c: string) => {
+      const [r, g, b] = c.match(/[\d.]+/g)!.slice(0, 3).map((v) => {
+        const x = Number(v) / 255;
+        return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const contrast = (a: string, b: string) => {
+      const [x, y] = [luminance(a), luminance(b)].sort((m, n) => n - m);
+      return (x + 0.05) / (y + 0.05);
+    };
+    const colours = () =>
+      page.evaluate(() => {
+        const t = document.getElementById("hours-start-london-gb")!;
+        const cs = getComputedStyle(t);
+        return { bg: cs.backgroundColor, text: cs.color, border: cs.borderTopColor, row: getComputedStyle(t.closest(".edit")!).backgroundColor };
+      });
+    const setTheme = (theme: string | null) =>
+      page.evaluate((t) => (t ? document.documentElement.setAttribute("data-theme", t) : document.documentElement.removeAttribute("data-theme")), theme);
+
+    await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+    await open(page, Date.UTC(2026, 10, 21, 13), LONDON_HOME);
+    await page.getByRole("button", { name: "Edit board" }).click();
+    const start = page.getByRole("button", { name: /London working hours start/ });
+    const end = page.getByRole("button", { name: /London working hours end/ });
+
+    const cases = [
+      { media: "dark", theme: null, bg: "rgb(22, 26, 38)" },
+      { media: "dark", theme: "light", bg: "rgb(255, 248, 231)" },
+      { media: "light", theme: "dark", bg: "rgb(22, 26, 38)" },
+      { media: "light", theme: null, bg: "rgb(255, 248, 231)" },
+    ] as const;
+    for (const c of cases) {
+      await page.emulateMedia({ colorScheme: c.media });
+      await setTheme(c.theme);
+      const k = await colours();
+      expect(k.bg, `${c.media} device, data-theme ${c.theme}`).toBe(c.bg);
+      expect(contrast(k.text, k.bg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(k.border, k.row)).toBeGreaterThanOrEqual(3);
+
+      // Open: the dialog and its cells match the trigger.
+      await start.click();
+      const dialog = page.getByRole("dialog");
+      const pop = await dialog.evaluate((d) => [getComputedStyle(d).backgroundColor, getComputedStyle(d.querySelector(".gw-time-cell")!).color]);
+      expect(pop[0]).toBe(c.bg);
+      expect(contrast(pop[1], pop[0])).toBeGreaterThanOrEqual(4.5);
+      await page.keyboard.press("Escape");
+      await expect(start).toBeFocused();
+      await page.mouse.move(0, 0); // no hover tint on the next reading
+    }
+
+    // The pair sits on one line with the other fields, enabled and disabled, in both themes.
+    for (const media of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme: media });
+      for (const off of [false, true]) {
+        await page.getByRole("checkbox", { name: "No working hours for London" }).setChecked(off);
+        const [a, b] = [(await start.boundingBox())!, (await end.boundingBox())!];
+        expect(Math.abs(a.y - b.y)).toBeLessThan(1);
+        expect(Math.abs(a.height - b.height)).toBeLessThan(1);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+        if (off) await expect(start).toBeDisabled();
+        else await expect(start).toBeEnabled();
+      }
+    }
   });
 
   test("add, label, reorder and remove cities; the link and the browser both keep the board", async ({ page }) => {

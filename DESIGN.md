@@ -280,6 +280,8 @@ Tactile and confident: they look like switches and behave like them.
 - **Focus:** the 2px Tomato ring and a Tomato caret.
 - **Checkboxes:** 18px, in Ink (`accent-color`), with the whole label clickable.
 - **Disabled:** the time fields when a row has no working hours, with a Parchment Rule border.
+- **Working-hours pickers:** Signal UI time pickers. In light they keep Signal UI's own light theme; in dark (system or `data-theme="dark"`) `globals.css` maps its semantic tokens to the board's field, chip, ink and muted colours, with a Signal yellow selection and focus ring. An explicit `data-theme` wins over the system setting.
+- **Refused edit:** equal start and end times are refused. The edited picker is marked invalid with a Tomato ring and described by an Ink note, "Start and end can't be the same.", until a valid edit or turning working hours off.
 
 ### City search
 The combobox under the board. Results float on the Float shadow; each shows "City, Country" and, on the right, the zone abbreviation and the gap from home. Cities already on the board say "On the board" and are skipped by the highlight and the arrow keys. Typing an abbreviation in capitals (IST, CST) gets a hint instead of results.

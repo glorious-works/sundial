@@ -32,6 +32,13 @@
     --accent: #E35A40; --on-accent: #10131D; --neutral-a: #2B3042; --neutral-b: #242939; --field: #161A26;
     --strip-edge: rgba(255, 248, 231, 0.22); --lift: 0 3px 12px rgba(0, 0, 0, 0.5); --float: 0 8px 24px rgba(0, 0, 0, 0.5);
     color-scheme: dark;
+    /* Signal UI pickers take the board's dark colours; light mode keeps Signal UI's own light theme. */
+    --gw-surface: var(--field); --gw-surface-raised: var(--chip); --gw-text: var(--ink); --gw-text-muted: var(--muted);
+    --gw-border: #8A8472; --gw-selected: #FEC94E; --gw-on-selected: var(--ground); --gw-focus: #FEC94E; --gw-today: #F08A72;
+    --gw-disabled: var(--field); --gw-hover: #4E4430; --gw-on-hover: var(--ink); --gw-accent: #FEC94E; --gw-header: #142A7A;
+    --gw-on-header: var(--ink); --gw-action: #FEC94E; --gw-on-action: var(--ground); --gw-invalid: var(--accent);
+    --gw-color-scheme: dark; --gw-rule-cell: color-mix(in srgb, var(--ink) 26%, transparent);
+    --gw-backdrop: color-mix(in srgb, #0B0D13 66%, transparent); --gw-shadow-popover: var(--float);
   }
 }
 :root[data-theme="dark"] {
@@ -39,6 +46,13 @@
   --accent: #E35A40; --on-accent: #10131D; --neutral-a: #2B3042; --neutral-b: #242939; --field: #161A26;
   --strip-edge: rgba(255, 248, 231, 0.22); --lift: 0 3px 12px rgba(0, 0, 0, 0.5); --float: 0 8px 24px rgba(0, 0, 0, 0.5);
   color-scheme: dark;
+  /* Signal UI pickers take the board's dark colours; light mode keeps Signal UI's own light theme. */
+  --gw-surface: var(--field); --gw-surface-raised: var(--chip); --gw-text: var(--ink); --gw-text-muted: var(--muted);
+  --gw-border: #8A8472; --gw-selected: #FEC94E; --gw-on-selected: var(--ground); --gw-focus: #FEC94E; --gw-today: #F08A72;
+  --gw-disabled: var(--field); --gw-hover: #4E4430; --gw-on-hover: var(--ink); --gw-accent: #FEC94E; --gw-header: #142A7A;
+  --gw-on-header: var(--ink); --gw-action: #FEC94E; --gw-on-action: var(--ground); --gw-invalid: var(--accent);
+  --gw-color-scheme: dark; --gw-rule-cell: color-mix(in srgb, var(--ink) 26%, transparent);
+  --gw-backdrop: color-mix(in srgb, #0B0D13 66%, transparent); --gw-shadow-popover: var(--float);
 }
 
 @layer components {
@@ -126,6 +140,7 @@
   .results li[aria-disabled="true"] { color: var(--muted); cursor: default; }
   .results .where { color: var(--muted); font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .hint { font-size: 13px; color: var(--muted); }
+  .hours-error { font-size: 13px; font-weight: 600; color: var(--ink); }
 
   /* Below the board: the copy line and the hours everyone shares */
   .summary { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding-block: 16px 6px; }
