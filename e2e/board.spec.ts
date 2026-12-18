@@ -489,6 +489,36 @@ test.describe("editing and persistence", () => {
   });
 });
 
+test.describe("first load", () => {
+  // The board mounts after hydration. On a slow phone that is after first paint, so the page must
+  // already have its final header size and nothing below the board on screen, or it all jumps.
+  test("nothing on screen moves when the board mounts, on a first visit or with a board", async ({ page, context }, info) => {
+    test.skip(info.project.name !== LON, "layout, not zones: one project is enough");
+    await page.setViewportSize({ width: 390, height: 844 });
+    const cdp = await context.newCDPSession(page);
+    await cdp.send("Emulation.setCPUThrottlingRate", { rate: 6 });
+    await page.addInitScript(() => {
+      const w = window as unknown as { __cls: number };
+      w.__cls = 0;
+      new PerformanceObserver((list) => {
+        for (const e of list.getEntries() as unknown as { value: number; hadRecentInput: boolean }[]) if (!e.hadRecentInput) w.__cls += e.value;
+      }).observe({ type: "layout-shift", buffered: true });
+    });
+    const cls = async () => {
+      await expect(page.locator("canvas.strip").first()).toHaveAttribute("data-cursor-day", /.+/);
+      await expect(page.locator(".legend")).toBeVisible();
+      await page.waitForTimeout(300);
+      return page.evaluate(() => (window as unknown as { __cls: number }).__cls);
+    };
+
+    await page.goto("./");
+    expect(await cls(), "first visit").toBeLessThan(0.05);
+    await page.goto("./" + BOARD);
+    await page.reload();
+    expect(await cls(), "a board of cities").toBeLessThan(0.05);
+  });
+});
+
 test.describe("static page", () => {
   test("names its address and gives links a preview, on the page only", async ({ page, request }) => {
     await page.goto("./");
@@ -536,7 +566,7 @@ test.describe("static page", () => {
     expect(text).not.toMatch(/Today in/);
     await expect(page.getByTestId("row")).toHaveCount(0);
     await expect(page.getByRole("link", { name: "Glorious Works" })).toHaveAttribute("href", "https://glorious.works/");
-    await expect(page.getByRole("link", { name: "About Sundial" })).toHaveAttribute("href", "https://glorious.works/works/sundial/");
+    await expect(page.getByRole("link", { name: "About Sundial" })).toHaveAttribute("href", "https://glorious.works/try/sundial/");
     await expect(page.getByRole("link", { name: "Made with AI: colophon" })).toHaveAttribute("href", "https://glorious.works/colophon/");
     // The page-view pixel names the path only, never a board.
     await expect(page.locator("img.counter")).toHaveAttribute("src", "https://gloriousworks.goatcounter.com/count?p=%2Fsundial%2F&t=Sundial");

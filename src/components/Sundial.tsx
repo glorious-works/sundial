@@ -17,14 +17,15 @@ export function Sundial() {
   );
   const [today, setToday] = useState<HomeInfo | null>(null);
 
-  // The static page ships with the slim bar, which is what returning visitors see; a first visit,
-  // with only home on the board, opens it out with the lede.
+  // A first visit, with only home on the board, opens the band out with the lede; a board of
+  // cities gets the slim bar. Until the board reports, the band is "pending" and its size comes
+  // from data-board, set before first paint (layout.tsx), so it never changes size on screen.
   return (
     <>
       <a className="skip-link" href="#main">
         Skip to content
       </a>
-      <header className={today && !today.compact ? "band" : "band compact"}>
+      <header className={today ? (today.compact ? "band compact" : "band") : "band pending"}>
         <div className="wrap">
           <div>
             <h1 className="mark">
@@ -93,7 +94,7 @@ export function Sundial() {
         <div className="wrap">
           <a href="https://glorious.works/">Glorious Works</a>
           <span aria-hidden="true"> &middot; </span>
-          <a href="https://glorious.works/works/sundial/">About Sundial</a>
+          <a href="https://glorious.works/try/sundial/">About Sundial</a>
           <span aria-hidden="true"> &middot; </span>
           <a href="https://glorious.works/colophon/">Made with AI: colophon</a>
         </div>

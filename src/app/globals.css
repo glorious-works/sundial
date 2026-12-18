@@ -73,12 +73,17 @@
   .lede { margin: 12px 0 0; max-width: 46ch; font-size: 16px; text-wrap: balance; }
   .today { margin: 0; font: 600 13px var(--cond); text-transform: uppercase; letter-spacing: 0.1em; text-align: right; min-height: 47px; }
   .today strong { display: block; font: 400 30px/1 var(--display); letter-spacing: 0.02em; text-transform: none; margin-top: 4px; }
-  .band.compact { padding-top: calc(env(safe-area-inset-top, 0px) + 10px); padding-bottom: 10px; }
-  .band.compact .wrap { flex-wrap: nowrap; align-items: center; }
-  .band.compact .mark { font-size: 36px; }
-  .band.compact .lede { display: none; }
-  .band.compact .today { min-height: 0; font-size: 11px; text-align: right; }
-  .band.compact .today strong { font-size: 21px; margin-top: 2px; }
+  :is(.band.compact, html:not([data-board="first"]) .band.pending) { padding-top: calc(env(safe-area-inset-top, 0px) + 10px); padding-bottom: 10px; }
+  :is(.band.compact, html:not([data-board="first"]) .band.pending) .wrap { flex-wrap: nowrap; align-items: center; }
+  :is(.band.compact, html:not([data-board="first"]) .band.pending) .mark { font-size: 36px; }
+  :is(.band.compact, html:not([data-board="first"]) .band.pending) .lede { display: none; }
+  :is(.band.compact, html:not([data-board="first"]) .band.pending) .today { min-height: 0; font-size: 11px; text-align: right; }
+  :is(.band.compact, html:not([data-board="first"]) .band.pending) .today strong { font-size: 21px; margin-top: 2px; }
+  /* Until the board mounts after hydration, the key and help wait with it and the footer stays below
+     the fold, so the board arrives in empty space instead of pushing them down. Without script,
+     data-board is never set and the page reads as before. */
+  html[data-board] main:not(:has(.board)) { min-height: 100svh; }
+  html[data-board] main:not(:has(.board)) :is(.legend, .help) { display: none; }
 
   /* Controls: tactile pills that lift on hover and press in when used. */
   .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding-block: 18px 6px; }

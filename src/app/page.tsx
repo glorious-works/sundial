@@ -20,7 +20,7 @@ const JSON_LD = {
   name: "Sundial",
   description: DESCRIPTION,
   url: PAGE_URL,
-  mainEntityOfPage: "https://glorious.works/works/sundial/",
+  mainEntityOfPage: "https://glorious.works/try/sundial/",
   codeRepository: "https://github.com/glorious-works/sundial",
   applicationCategory: "UtilitiesApplication",
   operatingSystem: "Any",

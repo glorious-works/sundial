@@ -30,9 +30,18 @@ export const viewport: Viewport = {
 // priority, which also stops React hoisting it into the head as a preload ahead of the fonts.
 const COUNTER = "https://gloriousworks.goatcounter.com/count?p=%2Fsundial%2F&t=Sundial";
 
+// Before first paint: whether this browser will show a board of cities or a first visit, read
+// from the link and the saved board, so the brand band starts at its final size and nothing on
+// screen moves when the board mounts after hydration. It reads no clock and writes nothing.
+const BOARD_HINT = `(function(){var d=document.documentElement,b=/(^#|&)cities=[a-z]/.test(location.hash);try{var s=JSON.parse(localStorage.getItem("sundial:v1")||"null");b=b||!!(s&&s.entries&&s.entries.length)}catch(e){}d.setAttribute("data-board",b?"full":"first")})()`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-GB" className={`${barlow.variable} ${barlowCondensed.variable} ${leagueGothic.variable}`}>
+    // suppressHydrationWarning: BOARD_HINT sets data-board on this element before React hydrates.
+    <html lang="en-GB" className={`${barlow.variable} ${barlowCondensed.variable} ${leagueGothic.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: BOARD_HINT }} />
+      </head>
       <body>
         {children}
         {process.env.NODE_ENV === "production" && (
