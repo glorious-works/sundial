@@ -130,6 +130,8 @@
   .field:disabled { border-color: var(--rule); color: var(--muted); }
   .field::-webkit-search-cancel-button { display: none; }
   .editbar { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; }
+  .shared { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; padding-block: 12px; border-bottom: 1px solid var(--rule); }
+  .shared p { margin: 0; flex: 1 1 260px; font-size: 14px; }
   .addrow { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; padding-block: 14px; border-bottom: 1px solid var(--rule); }
   .addrow .hint { margin: 0; flex: 1 1 220px; }
   .search { position: relative; flex: 1 1 280px; max-width: 420px; }

@@ -209,12 +209,36 @@ export function loadSettings(hash: string, at: number): Settings {
   return defaultSettings(at);
 }
 
+/** Cities, hours and home as a link would carry them, labels aside: what a link would replace. */
+const boardKey = (s: { entries: Entry[]; home?: string }) => encodeHash({ entries: s.entries, home: s.home, labels: {}, labelsInLink: false });
+
+/**
+ * The board to show, and whether it is a preview. A link whose board differs from the one this
+ * browser keeps is shown without replacing it, so opening someone else's link never loses your
+ * own board; the visitor keeps it or goes back. With no board kept here, the link's becomes this
+ * browser's, since there is nothing to lose.
+ */
+export function loadBoard(hash: string, at: number): { settings: Settings; preview: boolean } {
+  const settings = loadSettings(hash, at);
+  const stored = readStored();
+  const preview = !!stored?.entries.length && decodeHash(hash) !== null && boardKey(settings) !== boardKey(stored);
+  return { settings, preview };
+}
+
 // ---------- Edits ----------
 
-/** Adds a city where its offset puts it, west to east, unless it is already on the board. */
-export function addCity(s: Settings, id: string, at: number): Settings {
+/**
+ * Adds a city where its offset puts it, west to east, unless it is already on the board.
+ * With deviceZone, the first city added to an empty board brings this device's own city with it
+ * (unless they share a zone), so the link carries the sender's city and not only the others.
+ */
+export function addCity(s: Settings, id: string, at: number, deviceZone?: string): Settings {
   const c = cityById(id);
   if (!c || s.entries.some((e) => e.id === id)) return s;
+  if (deviceZone && !s.entries.length) {
+    const own = cityForZone(canonicalZone(deviceZone));
+    if (own && own.zone !== c.zone) s = addCity(s, own.id, at);
+  }
   const off = offsetMin(c.zone, at);
   const i = s.entries.findIndex((e) => offsetMin(cityById(e.id)!.zone, at) > off);
   const entries = [...s.entries];

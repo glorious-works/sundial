@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { SignalTimePicker } from "@glorious-works/signal-ui/react";
 import { bestText, copyLine, findOverlap, gapNote, intervalText, type Overlap } from "@/lib/board";
 import { hhmmColon, isWorking, parseHHMM, workStatus, DEFAULT_HOURS } from "@/lib/hours";
-import { addCity, encodeHash, loadSettings, moveCity, removeCity, resolveRows, setHours, setLabel, writeStored, type Row, type Settings } from "@/lib/roster";
+import { addCity, encodeHash, loadBoard, loadSettings, moveCity, removeCity, resolveRows, setHours, setLabel, writeStored, type Row, type Settings } from "@/lib/roster";
 import { stripLayout, visibleHours, type StripLayout } from "@/lib/strip";
 import { rgbCss, skyRGB, skyState, sun } from "@/lib/sun";
 import { dayBounds, dayDiff, dayLabel, fmtDayDiff, fmtDistance, fmtGap, hhmm, HOUR, longDayLabel, MIN, nextGapChange, offsetMin, Q, wallOf } from "@/lib/time";
@@ -70,7 +70,10 @@ export interface HomeInfo {
 
 export function Board({ onHome }: { onHome: (info: HomeInfo) => void }) {
   const [zone] = useState(browserZone);
-  const [settings, setSettings] = useState<Settings>(() => loadSettings(location.hash, Date.now()));
+  const [initial] = useState(() => loadBoard(location.hash, Date.now()));
+  const [settings, setSettings] = useState<Settings>(initial.settings);
+  // A board from someone's link is shown without replacing this browser's until it is kept.
+  const [preview, setPreview] = useState(initial.preview);
   const now = useNow();
   const repaint = useRepaintSignal();
   const [manual, setManual] = useState<number | null>(null);
@@ -101,12 +104,16 @@ export function Board({ onHome }: { onHome: (info: HomeInfo) => void }) {
 
   // ---------- Persistence: the link and this browser ----------
   useEffect(() => {
-    writeStored(settings);
+    if (!preview) writeStored(settings);
     const h = encodeHash(settings);
     if (location.hash !== h) history.replaceState(null, "", h || location.pathname + location.search);
-  }, [settings]);
+  }, [settings, preview]);
   useEffect(() => {
-    const onHash = () => setSettings(loadSettings(location.hash, Date.now()));
+    const onHash = () => {
+      const b = loadBoard(location.hash, Date.now());
+      setSettings(b.settings);
+      setPreview(b.preview);
+    };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
@@ -302,6 +309,24 @@ export function Board({ onHome }: { onHome: (info: HomeInfo) => void }) {
 
   return (
     <>
+      {preview && (
+        <div className="shared" data-testid="shared">
+          <p>This board came from a link. Your own board is kept as it was.</p>
+          <button className="btn small solid" type="button" onClick={() => setPreview(false)}>
+            Keep this board
+          </button>
+          <button
+            className="btn small"
+            type="button"
+            onClick={() => {
+              setSettings(loadSettings("", Date.now()));
+              setPreview(false);
+            }}
+          >
+            Back to my board
+          </button>
+        </div>
+      )}
       <div className="controls">
         {live ? (
           <button className="btn live" type="button" onClick={goLive} data-testid="live" aria-label="Live: showing now">
@@ -380,7 +405,7 @@ export function Board({ onHome }: { onHome: (info: HomeInfo) => void }) {
           isOnBoard={(id) => settings.entries.some((e) => e.id === id)}
           onAdd={(c) => {
             scrollTo.current = c.id;
-            update((s) => addCity(s, c.id, cursor));
+            update((s) => addCity(s, c.id, cursor, zone));
             setAnnounce(`${c.name} added`);
           }}
         />

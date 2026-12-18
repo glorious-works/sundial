@@ -4,6 +4,7 @@ import {
   decodeHash,
   defaultSettings,
   encodeHash,
+  loadBoard,
   loadSettings,
   moveCity,
   removeCity,
@@ -82,6 +83,17 @@ describe("editing", () => {
     expect(s.entries.map((e) => e.id)).toEqual(["los-angeles-us", "chicago-us", "london-gb", "delhi-in", "sydney-au"]);
   });
 
+  it("brings this device's city along with the first city added, so the link carries the sender", () => {
+    const empty = board([]);
+    expect(addCity(empty, "new-york-us", NOV, "Europe/London").entries.map((e) => e.id)).toEqual(["new-york-us", "london-gb"]);
+    expect(encodeHash(addCity(addCity(empty, "new-york-us", NOV, "Europe/London"), "sydney-au", NOV, "Europe/London"))).toBe("#cities=new-york-us,london-gb,sydney-au");
+    // A city in the device's own zone stands in as home, alone; an old zone name still finds its city.
+    expect(addCity(empty, "delhi-in", NOV, "Asia/Calcutta").entries.map((e) => e.id)).toEqual(["delhi-in"]);
+    expect(addCity(empty, "london-gb", NOV, "Asia/Calcutta").entries.map((e) => e.id)).toEqual(["london-gb", "kolkata-in"]);
+    // Only the first: a board that already has cities is left as its owner made it.
+    expect(addCity(board(["tokyo-jp"]), "sydney-au", NOV, "Europe/London").entries.map((e) => e.id)).toEqual(["tokyo-jp", "sydney-au"]);
+  });
+
   it("removes, reorders, labels and sets hours", () => {
     let s = board(["london-gb", "chicago-us", "sydney-au", "delhi-in"]);
     s = moveCity(s, "sydney-au", -1, "london-gb");
@@ -152,6 +164,26 @@ describe("link", () => {
     expect(s.entries.map((e) => e.id)).toEqual(["london-gb", "sydney-au"]);
     expect(s.labels["sydney-au"]).toBe("Office");
     expect(loadSettings("", NOV).entries.map((e) => e.id)).toEqual(["tokyo-jp"]);
+  });
+
+  it("shows someone else's link as a preview and keeps this browser's board", () => {
+    // Nothing kept here: the link's board becomes this browser's.
+    expect(loadBoard("#cities=tokyo-jp", NOV).preview).toBe(false);
+    writeStored(board(["tokyo-jp"], { labels: { "tokyo-jp": "Office" } }));
+    const b = loadBoard("#cities=new-york-us,sydney-au", NOV);
+    expect(b.preview).toBe(true);
+    expect(b.settings.entries.map((e) => e.id)).toEqual(["new-york-us", "sydney-au"]);
+    expect(loadSettings("", NOV).entries.map((e) => e.id)).toEqual(["tokyo-jp"]);
+    // This browser's own link, labels or not, is not a preview; nor is a link with no known city.
+    expect(loadBoard("#cities=tokyo-jp", NOV).preview).toBe(false);
+    expect(loadBoard("#cities=tokyo-jp~Office", NOV).preview).toBe(false);
+    expect(loadBoard("#cities=atlantis-xx", NOV).preview).toBe(false);
+    expect(loadBoard("", NOV).preview).toBe(false);
+    // Default hours spelled out and left out are the same board.
+    writeStored(board(["tokyo-jp"]));
+    writeStored({ ...board(["tokyo-jp"]), entries: [{ id: "tokyo-jp", hours: { start: 540, end: 1050 } }] });
+    expect(loadBoard("#cities=tokyo-jp", NOV).preview).toBe(false);
+    expect(loadBoard("#cities=tokyo-jp@0800-1600", NOV).preview).toBe(true);
   });
 
   it("falls back to the default board with nothing stored", () => {

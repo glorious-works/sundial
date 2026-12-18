@@ -116,7 +116,9 @@ test.describe("home and today", () => {
     await search.fill("Delhi");
     await search.press("Enter");
     await expect(page.getByTestId("row")).toHaveCount(2);
-    await expect(page).toHaveURL(/#cities=delhi-in$/);
+    // The link carries this device's own city as well, so a recipient elsewhere sees both.
+    const hash = { [LON]: "#cities=london-gb,delhi-in", [CHI]: "#cities=chicago-us,delhi-in", [SYD]: "#cities=delhi-in,sydney-au" }[info.project.name]!;
+    expect(new URL(page.url()).hash).toBe(hash);
   });
 
   test.describe("a browser in India", () => {
@@ -411,6 +413,38 @@ test.describe("editing and persistence", () => {
     await expect(page.getByTestId("row")).toHaveCount(3);
     await expect(page).toHaveURL(/#cities=london-gb,chicago-us@0800-1730,sydney-au~Office&home=london-gb$/);
     await expect(row(page, SYD).locator(".personal")).toHaveText("Office");
+  });
+
+  test("someone else's link is a preview: this browser's board stays until the visitor keeps the new one", async ({ page }) => {
+    const stored = async () => JSON.parse((await page.evaluate(() => localStorage.getItem("sundial:v1")))!).entries.map((e: { id: string }) => e.id);
+    await open(page, Date.UTC(2026, 10, 21, 13, 18), "#cities=tokyo-jp");
+    await expect(page.getByTestId("shared")).toHaveCount(0); // nothing kept here yet, so it becomes this browser's board
+    expect(await stored()).toEqual(["tokyo-jp"]);
+
+    const link = "#cities=new-york-us,sydney-au";
+    await page.goto("./" + link);
+    await expect(page.getByTestId("shared")).toBeVisible();
+    await expect(row(page, "America/New_York")).toBeVisible();
+    expect(await stored()).toEqual(["tokyo-jp"]);
+    // Edits to a preview stay in its link, not in this browser.
+    await page.getByRole("button", { name: "Edit board" }).click();
+    await page.getByRole("button", { name: "Remove Sydney" }).click();
+    await expect(page).toHaveURL(/#cities=new-york-us$/);
+    expect(await stored()).toEqual(["tokyo-jp"]);
+    await page.getByRole("button", { name: "Back to my board" }).click();
+    await expect(page).toHaveURL(/#cities=tokyo-jp$/);
+    await expect(page.getByTestId("shared")).toHaveCount(0);
+
+    // A fresh load of the link is a preview too; keeping it replaces the saved board.
+    await page.goto("./" + link);
+    await page.reload();
+    await expect(page.getByTestId("shared")).toBeVisible();
+    await page.getByRole("button", { name: "Keep this board" }).click();
+    await expect(page.getByTestId("shared")).toHaveCount(0);
+    expect(await stored()).toEqual(["new-york-us", "sydney-au"]);
+    await page.goto("./");
+    await expect(row(page, "America/New_York")).toBeVisible();
+    await expect(page.getByTestId("shared")).toHaveCount(0);
   });
 
   test("removing the last city closes edit mode, and adding one does not reopen it", async ({ page }) => {
