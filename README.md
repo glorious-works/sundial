@@ -2,6 +2,8 @@
 
 A time zone board for [Glorious Works](https://glorious.works), at [glorious.works/sundial](https://glorious.works/sundial/). Every row keeps its own date, and every strip is coloured by the real sun over that city.
 
+![Sundial showing London, New York and Tokyo time strips coloured by real sunlight](docs/preview.webp)
+
 - Each row shows its local time, weekday and date, its gap from home, and whether it is light there and working hours.
 - Drag a strip, scroll sideways, click a moment or use the arrow keys to move time; every row moves together.
 - Gaps that change within four weeks are announced, and 23- and 25-hour days are drawn at their true length.

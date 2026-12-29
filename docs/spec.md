@@ -1,6 +1,6 @@
 # Sundial spec
 
-Written 21 November 2026; live at glorious.works/sundial since the same day. Sundial is a Glorious Works web app, at glorious.works/sundial, that does what everytimezone does, with two faults fixed: every row shows its own date, and the timeline is coloured by the real sky over each city. The name is a working title.
+Written 21 November 2026; live at glorious.works/sundial since the same day. Sundial is a Glorious Works web app, at glorious.works/sundial, that does what everytimezone does, with two faults fixed: every row shows its own date, and the timeline is coloured by the real sky over each city.
 
 ## Why
 
@@ -81,26 +81,22 @@ Delhi never changes its clocks, so its gap moves only when London's does.
 - **Time:** `Intl.DateTimeFormat` offsets, as the prototype does (built 21 Nov 2026; the Temporal API was the alternative). The acceptance tests decide either way.
 - **Sun:** the prototype's low-precision solar position, which stays within 0.1° of `astronomy-engine` from 2026 to 2028 (checked in its unit test, where `astronomy-engine` is a dev dependency only).
 - **Page views:** GoatCounter's tracking pixel, as on the rest of glorious.works: one image naming the path `/sundial/` and nothing else, so no board leaves the browser. No cookies and no analytics script.
-- **Link previews:** the page's canonical address and Open Graph and Twitter tags, as on the rest of glorious.works, with a share image of Sundial's own: the Glorious Works sunburst round a dial of a day's real sky, beside three strips and the cursor, on Cream, with no words. Its master is in glorious-works/brand (`logo/sundial/`). The address never carries a board.
+- **Link previews:** the page's canonical address and Open Graph and Twitter tags, as on the rest of glorious.works, with a share image of Sundial's own: the Glorious Works sunburst round a dial of a day's real sky, beside three strips and the cursor, on Cream, with no words. Its master lives in the Glorious Works brand assets. The address never carries a board.
 - **Cities:** a curated JSON list, small enough to ship with the page and grown on demand.
 - **State:** the roster in the URL hash, which browsers never send to the server, mirrored to `localStorage`. Personal labels stay in `localStorage` unless the user chooses to put them in a link; opening a link that carries labels shows them and keeps them in this browser but never makes that choice for the user. A link whose board differs from the one this browser keeps opens as a preview: the browser's own board is left untouched until the visitor chooses "Keep this board", and "Back to my board" returns to it. With no board kept in this browser, the link's board becomes its board, since there is nothing to lose. A link with no known city in it holds no board and changes nothing. One bookmarked link per device replaces an account. The first city added beside the home zone brings the home zone's own city onto the board (unless they share a zone), so a link always carries the sender's city as well as the others.
 - **Type:** Barlow, Barlow Condensed and League Gothic, as on glorious.works.
 - **Tests:** Vitest and Playwright as above, run in CI.
-- **Hosting:** glorious.works/sundial, on SiteGround beside the site: a Next.js static export with `basePath: "/sundial"`, deployed by the repo's own Publish workflow. Vercel served the first deploy and was deleted once the path was live (21 Nov 2026).
+- **Hosting:** glorious.works/sundial, beside the main site: a Next.js static export with `basePath: "/sundial"`, deployed by the repo's own Publish workflow.
 
 ## Project conventions
 
 - **Public repo, personal data out.** No real people's names, employers or personal rosters in code, defaults, test fixtures or commit history.
 - **AI label.** The footer carries "Made with AI: colophon", linking to https://glorious.works/colophon/, and the colophon gains a line for the app, because its "no JavaScript and no cookies" claim describes the site, while the app runs JavaScript and keeps settings in `localStorage`.
 - **Commits and merges.** Commits are authored as `Glorious Works <hello@glorious.works>`, set in the repo's git config. PRs are merged locally with `git merge --ff-only` on `main` and then pushed, never with GitHub's merge button or `gh pr merge`, because GitHub authors those commits as whoever merges.
-- **Works.** Sundial is listed in the Works section of glorious.works as an App.
+- **Try.** Sundial is listed in the Try section of glorious.works (`glorious.works/try/sundial/`).
 
 ## Out of scope for v1
 
 Accounts and any sync beyond the link, calendar integration, meeting polls, per-person availability, notifications and a native app.
-
-## Open questions
-
-1. **Name.** Sundial is a working title.
 
 Sundial uses the MIT licence and lives at glorious.works/sundial. A first visit shows only the home zone.

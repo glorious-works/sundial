@@ -37,14 +37,13 @@ A time zone board that makes the moving arithmetic of time zones unnecessary: on
 - Every time renders client-side after hydration; nothing time-dependent may be rendered at build.
 - Date arithmetic on instants, wall time from the zone as the last step; the spec's acceptance tables (`docs/spec.md`) define correctness and are tested in Vitest and in Playwright with the browser in London, Chicago and Sydney.
 - Out of scope for v1: accounts or sync beyond the link, calendar integration, meeting polls, per-person availability, notifications, a native app.
-- The name Sundial is a working title.
 - Public repository (MIT): no real people's names, employers or personal rosters in code, defaults, fixtures or history.
 
 ## Brand Commitments
 
 - A Glorious Works product. Nothing sells: no prices, booking, ads or tips.
 - The footer reads "Made with AI: colophon" and links to https://glorious.works/colophon/, the site's one AI disclosure.
-- The spec fixes the sky colours to the Glorious Works palette (night cobalt, twilight cobalt, dawn rose, tomato dusk, signal yellow day) and the type to Barlow, Barlow Condensed and League Gothic, as on glorious.works. Exact sky stops are tuned in the (private) prototype first.
+- The spec fixes the sky colours to the Glorious Works palette (night cobalt, twilight cobalt, dawn rose, tomato dusk, signal yellow day) and the type to Barlow, Barlow Condensed and League Gothic, as on glorious.works. Exact sky stops are tuned in a local prototype first.
 - Voice: plain British English, short sentences, no marketing.
 
 ## Evidence on Hand
